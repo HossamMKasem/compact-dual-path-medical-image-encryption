@@ -1,14 +1,20 @@
 # A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction
 
 [![Paper](https://img.shields.io/badge/Electronics-2026%2C%2015(23)%2C%205575-blue)](https://www.mdpi.com/2079-9292/15/23/5575)
-[![DOI](https://img.shields.io/badge/DOI-10.3390%2Felectronics15235575-informational)](https://doi.org/10.3390/electronics15235575)
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Felectronics15235575-informational)](https://doi.org/10.3390/electronics15235575
+        
+        )
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 
 The official PyTorch implementation of the article
 
-> M. O. Abdusalaam, H. M. Kasem, O. Muta, and A. Fares, "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction," *Electronics*, vol. 15, no. 23, p. 5575, 2026. [doi:10.3390/electronics15235575](https://doi.org/10.3390/electronics15235575)
+> M. O. Abdusalaam, H. M. Kasem, O. Muta, and A. Fares, "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction," *Electronics*, vol. 15, no. 23, p. 5575, 2026. [doi:10.3390/electronics15235575
+        
+        ](https://doi.org/10.3390/electronics15235575
+        
+        )
 
 The framework (code name **SIITA**, Smart/Intelligent Adaptive medical image encryption) protects a grayscale medical image for transmission and recovers it at the receiver. It has three parts:
 
@@ -25,37 +31,39 @@ The whole model has **1,112,084 trainable parameters** (about 1.11 M). One set o
 ## System overview
 
 <p align="center">
-  <img src="figures/complete%20system%20diagram%20.png" width="95%" alt="SIITA end-to-end framework: sender and receiver"/>
+  <img src="figures/fig1_sender.png" width="92%" alt="Sender-side encryption pipeline"/>
 </p>
-<p align="center"><em>End-to-end framework. Sender (A): smart preprocessing → adaptive CS → feature encoder → keyed feature fusion → key generation → measurement and feature encryption → authenticated packet. Receiver (B): key regeneration → decryption → RecNet → PostNet.</em></p>
+<p align="center"><em><b>Figure 1.</b> Sender-side encryption pipeline. White blocks and solid arrows are data processing; red blocks and dashed arrows are key generation and authentication. The measurements, the fused feature and the side information S are whitened with separate key streams derived from the user secret and a fresh nonce, and the tag T authenticates the header, nonce and complete ciphertext payload (Encrypt-then-MAC).</em></p>
 
-### Module diagrams
+<p align="center">
+  <img src="figures/fig2_receiver.png" width="92%" alt="Receiver-side decryption and reconstruction pipeline"/>
+</p>
+<p align="center"><em><b>Figure 2.</b> Receiver-side decryption and reconstruction. The tag is verified over the complete packet before any decryption, and a failed check rejects the packet. After verification the key streams are regenerated, the ciphertexts are decrypted, the decoded feature guidance G is added (weight 0.20) to the RecNet output, and PostNet refines the result.</em></p>
 
-| Module | Diagram | Code |
+### How the pieces map to the code
+
+| Stage | What it does | Code |
 |---|---|---|
-| Smart preprocessing (saliency + importance maps) | [figure](figures/smart%20processing%20steps.png) | `siita/sensing.py` → `SmartPreprocessor` |
-| Adaptive compressed sensing and initial reconstruction | [figure](figures/adaptive%20compressed%20sensing2.png) · [alt. layout](figures/adaptive%20compressed%20sensing.png) | `siita/sensing.py` → `AdaptiveSensing`, `RecNet` |
-| Feature encoder (CATBlocks) | [figure](figures/feature%20encoder.png) | `siita/network.py` → `FeatureEncoder` · `siita/blocks.py` → `CATBlock` |
-| Keyed feature fusion | [figure](figures/key%20feature%20fusion.png) | `siita/blocks.py` → `KeyedFeatureFusion` |
-| Hyperchaotic + SHA-256 key generation | [figure](figures/hyperchoatic%20%20SHA%20256%20key%20generation.png) | `siita/crypto.py` → `_hyperchaotic_salt`, `derive_words` |
-| Measurement encryption | [figure](figures/measurement%20encyption.png) | `siita/crypto.py` → `cyclic_add` · `siita/packet_v2.py` → `seal` |
-| Feature encryption | [figure](figures/feature%20encryption.png) | `siita/network.py` → `SIITASystem.encrypt` |
-| Key regeneration (receiver) | [figure](figures/measurement%20decryption%20network.png) | `siita/crypto.py` → `derive_keys` |
-| Measurement decryption | [figure](figures/feature%20decryption.png) | `siita/crypto.py` → `cyclic_remove` · `siita/packet_v2.py` → `open_packet` |
-| Feature decryption | [figure](figures/RecNet.png) | `siita/network.py` → `SIITASystem.decrypt` |
-| Post-processing | [figure](figures/postprocessing.png) | `siita/blocks.py` → `PostNet` |
-| Ciphertext appearance | [measurements](figures/encrypted%20measurement.png) · [features](figures/encrypted%20feature.png) | — |
+| Smart Preprocessor | CNN saliency + 2-layer patch transformer → block importance *I* | `siita/sensing.py` → `SmartPreprocessor` |
+| Adaptive CS | Bounded, budget-preserving block ratios; learnable Φ; measurements *Y*, counts *m*, ratio map *R*, back-projection *X*<sub>init</sub> | `siita/sensing.py` → `AdaptiveSensing` |
+| Feature encoder / decoder | 256 × 256 → 64 × 64 × 64 latent with CATBlocks, and back to a guidance image *G* | `siita/network.py` → `FeatureEncoder`, `FeatureDecoder` |
+| Keyed fusion | *F*<sub>fused</sub> = α ⊙ *F* + (1 − α) ⊙ *K*′<sub>f</sub>, with α protected as EP | `siita/blocks.py` → `KeyedFeatureFusion` |
+| Key derivation | HMAC-SHA256 → 4-D hyperchaotic salt → SHAKE-256 key streams | `siita/crypto.py` → `derive_keys`, `_hyperchaotic_salt` |
+| Cyclic whitening | 24-bit modular addition of key streams; inverse at the receiver | `siita/crypto.py` → `cyclic_add`, `cyclic_remove` |
+| Packet + tag | Header ‖ nonce ‖ ciphertext, HMAC-SHA256 tag verified before decryption | `siita/packet_v2.py` → `seal`, `open_packet` |
+| RecNet | Unrolled measurement-consistency phases with CATBlocks | `siita/sensing.py` → `RecNet` |
+| PostNet | Residual refinement of clip(*X*<sup>(4)</sup> + 0.20 *G*) | `siita/blocks.py` → `PostNet` |
 
-<p align="center">
-  <img src="figures/smart%20processing%20steps.png" width="48%" alt="Smart processing network"/>
-  <img src="figures/adaptive%20compressed%20sensing2.png" width="48%" alt="Adaptive compressed sensing network"/>
-</p>
-<p align="center">
-  <img src="figures/feature%20encoder.png" width="48%" alt="Feature encoder"/>
-  <img src="figures/key%20feature%20fusion.png" width="48%" alt="Keyed feature fusion"/>
-</p>
-
-> The module diagrams illustrate the design. Where a diagram and the paper differ in detail (for example, XOR versus cyclic addition, or optional integrity checks), the paper and the code are authoritative.
+<table>
+<tr>
+<td width="50%" align="center"><img src="figures/fig3_saliency_ratio_maps.jpg" width="95%" alt="Saliency and sensing-ratio maps"/></td>
+<td width="50%" align="center"><img src="figures/fig4_feature_encoder_decoder.png" width="80%" alt="Feature encoder and decoder"/></td>
+</tr>
+<tr>
+<td align="center"><em><b>Figure 3.</b> Input image, pixel-level saliency map and resulting sensing-ratio map at ρ = 0.25 for brain MRI, chest X-ray and CT. Brighter blocks receive more measurements.</em></td>
+<td align="center"><em><b>Figure 4.</b> Feature encoder and decoder. The encoder maps the initial estimate to a 64-channel latent at a quarter of the input resolution; the decoder mirrors it to produce the guidance image.</em></td>
+</tr>
+</table>
 
 ---
 
@@ -81,7 +89,7 @@ siita/
   train_v2.py           Seeded training with a duplicate-aware split, ρ sampled per batch,
                         8-bit quantization-aware training, and ablation configurations
   io.py                 Image and checkpoint I/O
-figures/                Architecture diagrams of each module
+figures/                Figures 1–7 from the paper (system model, architecture and results)
 ```
 
 ---
@@ -191,6 +199,11 @@ The datasets are not redistributed here. Download them from their sources and pl
 | **0.50** | **40.69** | **0.9798** | **0.0140** |
 | 0.75 | 35.64 | 0.9323 | 0.0255 |
 
+<p align="center">
+  <img src="figures/fig5_ciphertexts_reconstructions.jpg" width="100%" alt="Ciphertexts and reconstructions"/>
+</p>
+<p align="center"><em><b>Figure 5.</b> For each modality: the plaintext image, the measurement and feature ciphertexts at ρ = 0.10, and the reconstructions at ρ = 0.10, 0.25, 0.50 and 0.75 with their PSNR / SSIM. One set of weights serves all four ratios.</em></p>
+
 ### External test: Montgomery chest X-ray set (ρ = 0.50, no fine-tuning)
 
 | Method | PSNR (dB) | SSIM |
@@ -208,6 +221,17 @@ The datasets are not redistributed here. Download them from their sources and pl
 | Wrong-key packets | 100 % rejected by the HMAC check at every ρ |
 | Forced decryption with a wrong key | SSIM ≈ 0.008–0.011, indistinguishable from zero or random ciphertext |
 | Tamper detection | Single-bit flips in header, nonce, payload or tag over 28,400 trials, all detected |
+
+<table>
+<tr>
+<td width="48%" align="center"><img src="figures/fig6_ciphertext_histograms.jpg" width="100%" alt="Ciphertext histograms"/></td>
+<td width="52%" align="center"><img src="figures/fig7_adjacent_correlation.jpg" width="100%" alt="Adjacent-pixel correlation"/></td>
+</tr>
+<tr>
+<td align="center"><em><b>Figure 6.</b> A brain MRI image, its measurement and feature ciphertexts at ρ = 0.10, and their histograms over the 8-bit levels. Both ciphertext histograms are flat.</em></td>
+<td align="center"><em><b>Figure 7.</b> Adjacent-pixel correlation (horizontal, vertical, diagonal). The plaintext has r ≈ 0.93–0.97; both ciphertexts have |r| < 0.01.</em></td>
+</tr>
+</table>
 
 Encryption and decryption of one 256 × 256 image take about 53 ms at ρ = 0.25 on the laptop GPU. The serialized packet has a fixed size (about 2.03 MB for the full dual-path format). The framework is therefore a secure reconstruction pipeline and not a bandwidth-saving codec. Section 3.2 of the paper discusses the transmission cost.
 
@@ -233,7 +257,7 @@ If you use this code, please cite:
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The article is published open access under CC BY 4.0 by MDPI.
+The code is released under the [MIT License](LICENSE). The article and its figures (reproduced in `figures/`) are published open access by MDPI under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license; please cite the article when reusing them.
 
 ## Contact
 
