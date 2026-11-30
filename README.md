@@ -1,20 +1,14 @@
 # A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction
 
 [![Paper](https://img.shields.io/badge/Electronics-2026%2C%2015(23)%2C%205575-blue)](https://www.mdpi.com/2079-9292/15/23/5575)
-[![DOI](https://img.shields.io/badge/DOI-10.3390%2Felectronics15235575-informational)](https://doi.org/10.3390/electronics15235575
-        
-        )
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Felectronics15235575-informational)](https://doi.org/10.3390/electronics15235575)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 
 The official PyTorch implementation of the article
 
-> M. O. Abdusalaam, H. M. Kasem, O. Muta, and A. Fares, "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction," *Electronics*, vol. 15, no. 23, p. 5575, 2026. [doi:10.3390/electronics15235575
-        
-        ](https://doi.org/10.3390/electronics15235575
-        
-        )
+> M. O. Abdusalaam, H. M. Kasem, O. Muta, and A. Fares, "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction," *Electronics*, vol. 15, no. 23, p. 5575, 2026. [doi:10.3390/electronics15235575](https://doi.org/10.3390/electronics15235575)
 
 The framework (code name **SIITA**, Smart/Intelligent Adaptive medical image encryption) protects a grayscale medical image for transmission and recovers it at the receiver. It has three parts:
 
@@ -56,8 +50,8 @@ The whole model has **1,112,084 trainable parameters** (about 1.11 M). One set o
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="figures/fig3_saliency_ratio_maps.jpg" width="95%" alt="Saliency and sensing-ratio maps"/></td>
-<td width="50%" align="center"><img src="figures/fig4_feature_encoder_decoder.png" width="80%" alt="Feature encoder and decoder"/></td>
+<td width="50%" align="center"><img src="figures/Fig%203%20Saliency%20and%20sensing-ratio%20maps.png" width="95%" alt="Saliency and sensing-ratio maps"/></td>
+<td width="50%" align="center"><img src="figures/Fig%204%20Feature%20encoder%20and%20decoder.png" width="80%" alt="Feature encoder and decoder"/></td>
 </tr>
 <tr>
 <td align="center"><em><b>Figure 3.</b> Input image, pixel-level saliency map and resulting sensing-ratio map at ρ = 0.25 for brain MRI, chest X-ray and CT. Brighter blocks receive more measurements.</em></td>
@@ -200,7 +194,7 @@ The datasets are not redistributed here. Download them from their sources and pl
 | 0.75 | 35.64 | 0.9323 | 0.0255 |
 
 <p align="center">
-  <img src="figures/fig5_ciphertexts_reconstructions.jpg" width="100%" alt="Ciphertexts and reconstructions"/>
+  <img src="figures/Fig%205%20%20Ciphertexts%20and%20reconstructions.png" width="100%" alt="Ciphertexts and reconstructions"/>
 </p>
 <p align="center"><em><b>Figure 5.</b> For each modality: the plaintext image, the measurement and feature ciphertexts at ρ = 0.10, and the reconstructions at ρ = 0.10, 0.25, 0.50 and 0.75 with their PSNR / SSIM. One set of weights serves all four ratios.</em></p>
 
@@ -224,8 +218,8 @@ The datasets are not redistributed here. Download them from their sources and pl
 
 <table>
 <tr>
-<td width="48%" align="center"><img src="figures/fig6_ciphertext_histograms.jpg" width="100%" alt="Ciphertext histograms"/></td>
-<td width="52%" align="center"><img src="figures/fig7_adjacent_correlation.jpg" width="100%" alt="Adjacent-pixel correlation"/></td>
+<td width="48%" align="center"><img src="figures/Fig%206%20Ciphertext%20histograms.png" width="100%" alt="Ciphertext histograms"/></td>
+<td width="52%" align="center"><img src="figures/Fig%207%20Adjacent-pixel%20correlation.png" width="100%" alt="Adjacent-pixel correlation"/></td>
 </tr>
 <tr>
 <td align="center"><em><b>Figure 6.</b> A brain MRI image, its measurement and feature ciphertexts at ρ = 0.10, and their histograms over the 8-bit levels. Both ciphertext histograms are flat.</em></td>
