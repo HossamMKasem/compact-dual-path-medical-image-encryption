@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data, checkpoints and outputs
+data/
+datasets/
+checkpoints/
+evaluation/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.key
+*.siita
+recovered.png
+preliminary.png
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.ipynb_checkpoints
