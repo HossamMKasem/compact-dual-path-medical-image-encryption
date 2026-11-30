@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction"
+authors:
+  - family-names: Abdusalaam
+    given-names: Maryam Oluwadamilola
+    affiliation: "Egypt-Japan University of Science and Technology (E-JUST)"
+  - family-names: Kasem
+    given-names: Hossam M.
+    affiliation: "Egypt-Japan University of Science and Technology (E-JUST)"
+  - family-names: Muta
+    given-names: Osamu
+    affiliation: "Kyushu University"
+  - family-names: Fares
+    given-names: Ahmed
+    affiliation: "Egypt-Japan University of Science and Technology (E-JUST)"
+license: MIT
+repository-code: "https://github.com/HossamMKasem/compact-dual-path-medical-image-encryption"
+preferred-citation:
+  type: article
+  title: "A Compact Dual-Path Framework for Medical Image Encryption and Reconstruction"
+  authors:
+    - family-names: Abdusalaam
+      given-names: Maryam Oluwadamilola
+    - family-names: Kasem
+      given-names: Hossam M.
+    - family-names: Muta
+      given-names: Osamu
+    - family-names: Fares
+      given-names: Ahmed
+  journal: "Electronics"
+  volume: 15
+  issue: 23
+  start: 5575
+  year: 2026
+  doi: "10.3390/electronics15235575
+        
+        
+        
+        
+        
+        "
+  url: "https://www.mdpi.com/2079-9292/15/23/5575"
